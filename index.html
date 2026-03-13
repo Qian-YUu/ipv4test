@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>龜有派出所子網路計算機</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+
+    <header class="header">
+      <div class="header__inner">
+        <div class="badge">KAMEARI KOBAN</div>
+        <h1 class="title">龜有派出所 子網路計算機</h1>
+        <p class="subtitle">
+          輸入 IP + 首碼(前綴) 或 子網路遮罩，立刻把網段抓出來。不要偷懶，計算要正確。
+        </p>
+
+        <div class="board" aria-label="派出所公告欄">
+          <div class="board__row">
+            <div class="noteCard noteCard--red">
+              <div class="noteCard__tape" aria-hidden="true"></div>
+              <div class="noteCard__title">勤務告示</div>
+              <div class="noteCard__body">
+                1. 輸入要確實：別把遮罩打成 255.0.255.0。<br />
+                2. /31 是點對點，兩個位址都能用。<br />
+                3. /32 就是一個人一支槍，一個 IP。
+              </div>
+            </div>
+
+            <div class="noteCard noteCard--green">
+              <div class="noteCard__tape" aria-hidden="true"></div>
+              <div class="noteCard__title">巡查長碎念</div>
+              <div class="noteCard__body">
+                「算錯一次，就重寫一次。」<br />
+                「算對了，才准去喝茶。」<br />
+                <span class="noteCard__sig">龜有派出所 值班台</span>
+              </div>
+            </div>
+
+            <div class="speech" role="note" aria-label="小提醒">
+              <div class="speech__who">兩津口氣</div>
+              <div class="speech__text">
+                你可以直接輸入 <span class="mono">/24</span> 或 <span class="mono">24</span>；<br />
+                有點的就當遮罩。快，別磨蹭。
+              </div>
+            </div>
+          </div>
+          <div class="board__row board__row--small">
+            <div class="stampLine">
+              <span class="stampLine__stamp stampLine__stamp--ok">合格</span>
+              <span class="stampLine__stamp stampLine__stamp--warn">注意</span>
+              <span class="stampLine__stamp stampLine__stamp--bad">退回</span>
+              <span class="stampLine__text">本頁為致敬風格排版，無使用任何動畫/圖片素材來源。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card card--input" aria-label="輸入">
+        <div class="card__header">
+          <h2>輸入資料</h2>
+          <div class="chip" id="modeChip" title="自動判斷：有點就當遮罩，純數字就當首碼">自動判斷</div>
+        </div>
+
+        <form id="calcForm" class="form" autocomplete="off" novalidate>
+          <div class="field">
+            <label for="ipInput">IP 位址</label>
+            <input
+              id="ipInput"
+              name="ip"
+              inputmode="decimal"
+              placeholder="例如：192.168.1.10"
+              spellcheck="false"
+              aria-describedby="ipHelp"
+            />
+            <div class="help" id="ipHelp">IPv4 格式：a.b.c.d（每段 0~255）</div>
+          </div>
+
+          <div class="field">
+            <label for="maskOrPrefixInput">首碼 或 子網路遮罩</label>
+            <input
+              id="maskOrPrefixInput"
+              name="maskOrPrefix"
+              inputmode="text"
+              placeholder="例如：24 或 255.255.255.0"
+              spellcheck="false"
+              aria-describedby="mopHelp"
+            />
+            <div class="help" id="mopHelp">
+              首碼：0~32（可輸入 24 或 /24）。遮罩：255.255.255.0 這種點分十進位。
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn--primary">計算</button>
+            <button type="button" class="btn" id="clearBtn">清空</button>
+            <button type="button" class="btn btn--ghost" id="copyBtn">複製結果</button>
+          </div>
+
+          <div class="examples" aria-label="範例">
+            <button type="button" class="pill" data-example="192.168.1.10|24">例：192.168.1.10 /24</button>
+            <button type="button" class="pill" data-example="10.0.0.1|255.255.255.252">例：10.0.0.1 + 255.255.255.252</button>
+            <button type="button" class="pill" data-example="192.0.2.10|31">例：/31 點對點</button>
+            <button type="button" class="pill" data-example="203.0.113.9|32">例：/32 單一主機</button>
+          </div>
+        </form>
+
+        <div class="status" role="status" aria-live="polite" id="statusLine"></div>
+      </section>
+
+      <section class="card card--output" aria-label="輸出">
+        <div class="card__header">
+          <h2>輸出結果</h2>
+          <div class="stamp" id="stamp">待命中</div>
+        </div>
+
+        <div class="grid" id="resultGrid" hidden>
+          <div class="kv">
+            <div class="kv__k">子網路遮罩</div>
+            <div class="kv__v" id="outMask">-</div>
+          </div>
+          <div class="kv">
+            <div class="kv__k">首碼</div>
+            <div class="kv__v" id="outPrefix">-</div>
+          </div>
+          <div class="kv">
+            <div class="kv__k">網段名稱 (CIDR)</div>
+            <div class="kv__v" id="outNetwork">-</div>
+          </div>
+          <div class="kv">
+            <div class="kv__k">廣播位置</div>
+            <div class="kv__v" id="outBroadcast">-</div>
+          </div>
+          <div class="kv kv--wide">
+            <div class="kv__k">IP 網段範圍</div>
+            <div class="kv__v" id="outRange">-</div>
+          </div>
+          <div class="kv kv--wide">
+            <div class="kv__k">可用 IP 範圍</div>
+            <div class="kv__v" id="outUsable">-</div>
+          </div>
+          <div class="note" id="outNote"></div>
+        </div>
+
+        <div class="empty" id="emptyState">
+          <div class="empty__title">警員提示</div>
+          <div class="empty__text">
+            先輸入資料再按「計算」。如果你在偷懶，這裡會一直空著。
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <span class="mono">Offline-friendly</span>
+        <span class="dot">•</span>
+        <span>不使用外部圖片資源</span>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
