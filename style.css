@@ -200,6 +200,57 @@ body{
   font-size: 12px;
 }
 
+.wanted{
+  padding: 14px 14px;
+  border-radius: 18px;
+  border: 3px solid rgba(31,27,22,.22);
+  background:
+    repeating-linear-gradient(0deg, rgba(31,27,22,.04), rgba(31,27,22,.04) 1px, transparent 1px, transparent 10px),
+    radial-gradient(800px 200px at 20% 0%, rgba(207,46,46,.16), transparent 60%),
+    rgba(255,255,255,.55);
+  box-shadow: 0 14px 40px rgba(31,27,22,.12);
+}
+.wanted__top{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.wanted__label{
+  font-family: var(--mono);
+  letter-spacing: .22em;
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 2px solid rgba(31,27,22,.24);
+  background: rgba(207,46,46,.14);
+  transform: rotate(-1deg);
+}
+.wanted__id{
+  font-size: 12px;
+  opacity: .78;
+}
+.wanted__name{
+  font-size: 20px;
+  letter-spacing: .06em;
+  margin-bottom: 6px;
+}
+.wanted__desc{
+  font-size: 13px;
+  color: rgba(31,27,22,.80);
+}
+.wanted__reward{
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px dashed rgba(31,27,22,.22);
+  background: rgba(255,248,227,.70);
+  font-size: 13px;
+  color: rgba(31,27,22,.78);
+}
+
 .main{
   max-width: 1040px;
   margin: 0 auto;
